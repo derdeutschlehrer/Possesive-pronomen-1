@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deutsch A1 – Classroom Challenge</title>
+<style>
+:root{--ink:#19243b;--muted:#64718a;--blue:#315be8;--green:#16834a;--red:#c43c45;--line:#dce3f3;--gold:#f3b51b}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:linear-gradient(135deg,#edf2ff,#f8fbff);font-family:Arial,sans-serif;color:var(--ink)}
+.wrap{max-width:900px;margin:auto}.hero{background:#203c9c;color:white;border-radius:20px;padding:24px;margin-bottom:18px}.hero h1{margin:0 0 8px;font-size:clamp(24px,5vw,34px)}.hero p{margin:0;line-height:1.5}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #253c7a0d}
+label{font-weight:bold;display:block;margin:8px 0}input[type=text],input[type=password]{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:10px;font-size:17px}
+button{border:0;border-radius:10px;padding:12px 17px;font-weight:700;font-size:15px;cursor:pointer;background:var(--blue);color:white}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#64718a}.danger{background:#bd3441}.success{background:var(--green)}
+.progress{height:10px;background:#e8edfa;border-radius:20px;overflow:hidden;margin:10px 0 18px}.bar{height:100%;width:0;background:#36a66b;transition:width .25s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;gap:10px;flex-wrap:wrap}.tag{display:inline-block;background:#eaf0ff;color:#2548bb;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:bold;margin-bottom:10px}
+.question{font-size:22px;line-height:1.55;margin:12px 0 18px;font-weight:bold}.hint{color:var(--muted);font-size:14px;line-height:1.5}.feedback{min-height:28px;font-weight:bold;margin:12px 0}.good{color:var(--green)}.bad{color:var(--red)}
+.tokens{display:flex;gap:9px;flex-wrap:wrap;padding:14px;background:#f4f6fc;border:1px dashed #b9c6e5;border-radius:12px;min-height:58px;margin:12px 0}
+.token{background:white;color:#26334f;border:1px solid #cbd5ed;padding:10px 13px;border-radius:9px;box-shadow:0 2px 4px #18233b0c;cursor:pointer;font-size:16px}
+.chosen{background:#edf8f1;border:1px solid #b8dfc7}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.small{font-size:13px;color:var(--muted)}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stat{background:#f3f6ff;border-radius:12px;padding:12px}.stat b{font-size:22px}.leader-row{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid var(--line);gap:12px}.leader-row:last-child{border:0}.rank{font-weight:bold;color:#315be8;min-width:30px}
+#complete{text-align:center;padding:28px}#complete h2{color:var(--green)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:600px){body{padding:10px}.card{padding:16px}.grid{grid-template-columns:1fr}.question{font-size:20px}}
+</style></head>
+<body><div class="wrap">
+<header class="hero"><h1>🇩🇪 Deutsch A1 – Classroom Challenge</h1><p>Possessivartikel (mein, dein, sein, ihr, Ihr) und Satzbau. Type or arrange each answer. You can continue only after a correct answer!</p></header>
+
+<section class="card" id="start">
+ <div class="row" style="justify-content:space-between"><h2>👩‍🎓 Student Login</h2><button class="secondary" onclick="showTeacherLogin()">👩‍🏫 Teacher Login</button></div>
+ <label for="student">Name / Vorname</label><input id="student" type="text" placeholder="Schreib deinen Namen ..." autocomplete="off">
+ <p class="hint">30 questions: 20 possessive article exercises + 10 sentence-building exercises. Correct answers earn points. Turn your sound on for piano feedback!</p>
+ <div class="row"><button onclick="startQuiz()">Start ▶</button><button class="secondary" onclick="toggleBoard()">🏆 Leaderboard</button><button class="secondary" onclick="soundTest()">🔊 Test sound</button></div>
+</section>
+
+<section class="card hidden" id="teacherLogin">
+ <h2>🔐 Teacher Login</h2><p class="hint">Enter the teacher PIN to open the classroom controls.</p>
+ <label for="teacherPin">Teacher PIN</label><input id="teacherPin" type="password" placeholder="Enter PIN">
+ <div class="row" style="margin-top:12px"><button onclick="teacherLogin()">Login</button><button class="secondary" onclick="hideTeacherLogin()">Cancel</button></div><p id="loginMsg" class="feedback"></p>
+</section>
+
+<section class="card hidden" id="teacherPanel">
+ <div class="row" style="justify-content:space-between"><h2>👩‍🏫 Teacher Dashboard</h2><button class="secondary" onclick="teacherLogout()">Logout</button></div>
+ <div class="grid"><div class="stat"><span class="small">Students recorded</span><br><b id="studentCount">0</b></div><div class="stat"><span class="small">Highest score</span><br><b id="highScore">0</b></div></div>
+ <h3>🏆 Live classroom leaderboard</h3><div id="teacherBoard"></div>
+ <h3>Exercise controls</h3><p class="hint">Reset an individual student's saved score or reset the whole classroom leaderboard. This does not change the question bank.</p>
+ <div class="row"><input id="resetName" type="text" placeholder="Student name to reset" style="flex:1;min-width:180px"><button class="danger" onclick="resetStudent()">Reset student</button></div>
+ <div class="row" style="margin-top:12px"><button class="danger" onclick="resetAll()">Reset all scores</button><button class="secondary" onclick="refreshTeacher()">Refresh</button></div>
+ <p class="small">Default teacher PIN: <b>2468</b>. Change TEACHER_PIN in the HTML before sharing. This simple standalone version stores scores in this browser only.</p>
+</section>
+
+<section class="card hidden" id="board"><div class="row" style="justify-content:space-between"><h2>🏆 Leaderboard</h2><button class="secondary" onclick="toggleBoard()">Close</button></div><div id="boardRows"></div></section>
+
+<main class="card hidden" id="quiz">
+ <div class="meta"><span id="studentLabel"></span><span id="counter"></span><span>⭐ Score: <b id="score">0</b></span></div>
+ <div class="progress"><div class="bar" id="bar"></div></div><span class="tag" id="sectionTag"></span><div class="question" id="prompt"></div>
+ <div id="typingArea" class="hidden"><input id="typed" type="text" placeholder="Schreib deine Antwort ..." autocomplete="off"><p class="hint">Write only the missing possessive article. The article of the noun is shown in brackets.</p></div>
+ <div id="arrangeArea" class="hidden"><p class="hint">Tap the word groups in the correct order. Article + noun and preposition + noun stay together as one group.</p><div class="tokens chosen" id="chosen"></div><div class="tokens" id="bank"></div><div class="row"><button class="secondary" onclick="undoToken()">Undo last</button><button class="secondary" onclick="clearTokens()">Clear</button></div></div>
+ <div class="feedback" id="feedback" aria-live="polite"></div><div class="row"><button id="checkBtn" onclick="checkAnswer()">Check answer ✓</button><button id="nextBtn" class="hidden" onclick="nextQuestion()">Correct! Next →</button></div>
+ <p class="small" id="lockNote">🔒 The next question stays locked until this answer is correct.</p>
+</main>
+
+<section class="card hidden" id="complete"><h2>🎉 Sehr gut!</h2><p id="doneText"></p><p id="finalScore"></p><button onclick="location.reload()">Back to start ↻</button><button class="secondary" onclick="toggleBoard()">🏆 See leaderboard</button></section>
+<footer>Deutsch A1 • Classroom practice</footer></div>
+
+<script>
+const TEACHER_PIN = "2468"; // Change this PIN before sharing the file.
+const STORE_KEY = "deutschA1ClassroomScores_v2";
+const questions = [
+{type:"type",tag:"Possessivartikel · 1/20",prompt:"Ich habe einen Bruder. Das ist ___ Bruder. (der Bruder)",answers:["mein"]},
+{type:"type",tag:"Possessivartikel · 2/20",prompt:"Ich habe eine Schwester. Das ist ___ Schwester. (die Schwester)",answers:["meine"]},
+{type:"type",tag:"Possessivartikel · 3/20",prompt:"Ich habe ein Auto. Das ist ___ Auto. (das Auto)",answers:["mein"]},
+{type:"type",tag:"Possessivartikel · 4/20",prompt:"Du hast einen Hund. Ist das ___ Hund? (der Hund)",answers:["dein"]},
+{type:"type",tag:"Possessivartikel · 5/20",prompt:"Du hast eine Katze. Ist das ___ Katze? (die Katze)",answers:["deine"]},
+{type:"type",tag:"Possessivartikel · 6/20",prompt:"Du hast ein Fahrrad. Ist das ___ Fahrrad? (das Fahrrad)",answers:["dein"]},
+{type:"type",tag:"Possessivartikel · 7/20",prompt:"Er hat einen Bruder. Das ist ___ Bruder. (der Bruder)",answers:["sein"]},
+{type:"type",tag:"Possessivartikel · 8/20",prompt:"Er hat eine Tochter. Das ist ___ Tochter. (die Tochter)",answers:["seine"]},
+{type:"type",tag:"Possessivartikel · 9/20",prompt:"Er hat ein Buch. Das ist ___ Buch. (das Buch)",answers:["sein"]},
+{type:"type",tag:"Possessivartikel · 10/20",prompt:"Es (das Baby) hat einen Ball. Das ist ___ Ball. (der Ball)",answers:["sein"]},
+{type:"type",tag:"Possessivartikel · 11/20",prompt:"Es (das Kind) hat eine Puppe. Das ist ___ Puppe. (die Puppe)",answers:["seine"]},
+{type:"type",tag:"Possessivartikel · 12/20",prompt:"Es (das Mädchen) hat ein Zimmer. Das ist ___ Zimmer. (das Zimmer)",answers:["sein"]},
+{type:"type",tag:"Possessivartikel · 13/20",prompt:"Sie (Anna) hat einen Bruder. Das ist ___ Bruder. (der Bruder)",answers:["ihr"]},
+{type:"type",tag:"Possessivartikel · 14/20",prompt:"Sie (Anna) hat eine Tasche. Das ist ___ Tasche. (die Tasche)",answers:["ihre"]},
+{type:"type",tag:"Possessivartikel · 15/20",prompt:"Sie (Anna) hat ein Handy. Das ist ___ Handy. (das Handy)",answers:["ihr"]},
+{type:"type",tag:"Possessivartikel · 16/20",prompt:"Frau Becker, ist das ___ Schlüssel? (der Schlüssel)",answers:["Ihr"]},
+{type:"type",tag:"Possessivartikel · 17/20",prompt:"Herr und Frau Klein, ist das ___ Wohnung? (die Wohnung)",answers:["Ihre"]},
+{type:"type",tag:"Possessivartikel · 18/20",prompt:"Frau Müller, sind das ___ Kinder? (die Kinder)",answers:["Ihre"]},
+{type:"type",tag:"Possessivartikel · 19/20",prompt:"Herr Schneider, ist das ___ Auto? (das Auto)",answers:["Ihr"]},
+{type:"type",tag:"Possessivartikel · 20/20",prompt:"Frau Weber, wo ist ___ Pass? (der Pass)",answers:["Ihr"]},
+{type:"arrange",tag:"S + V + O · 1/10",prompt:"Arrange: I buy an apple.",tokens:["Ich","kaufe","einen Apfel"],answer:["Ich","kaufe","einen Apfel"]},
+{type:"arrange",tag:"S + V + O · 2/10",prompt:"Arrange: The woman reads a book.",tokens:["liest","ein Buch","Die Frau"],answer:["Die Frau","liest","ein Buch"]},
+{type:"arrange",tag:"S + V + O · 3/10",prompt:"Arrange: The boy drinks water.",tokens:["Wasser","Der Junge","trinkt"],answer:["Der Junge","trinkt","Wasser"]},
+{type:"arrange",tag:"S + V + O · 4/10",prompt:"Arrange: My mother cooks a soup.",tokens:["Meine Mutter","eine Suppe","kocht"],answer:["Meine Mutter","kocht","eine Suppe"]},
+{type:"arrange",tag:"Zeit + V + S + O · 5/10",prompt:"Arrange: Today the father buys a bread roll.",tokens:["Heute","ein Brötchen","kauft","der Vater"],answer:["Heute","kauft","der Vater","ein Brötchen"]},
+{type:"arrange",tag:"Zeit + V + S + O · 6/10",prompt:"Arrange: In the morning the child drinks milk.",tokens:["trinkt","Am Morgen","das Kind","Milch"],answer:["Am Morgen","trinkt","das Kind","Milch"]},
+{type:"arrange",tag:"Zeit + V + S + O · 7/10",prompt:"Arrange: On Monday I learn German.",tokens:["lerne","Am Montag","ich","Deutsch"],answer:["Am Montag","lerne","ich","Deutsch"]},
+{type:"arrange",tag:"Ort + V + S + O · 8/10",prompt:"Arrange: In the park the child plays football.",tokens:["Fußball","Im Park","spielt","das Kind"],answer:["Im Park","spielt","das Kind","Fußball"]},
+{type:"arrange",tag:"Ort + V + S + O · 9/10",prompt:"Arrange: At home the mother cooks soup.",tokens:["Zu Hause","Suppe","kocht","die Mutter"],answer:["Zu Hause","kocht","die Mutter","Suppe"]},
+{type:"arrange",tag:"Ort + V + S + O · 10/10",prompt:"Arrange: In the classroom the teacher writes a word.",tokens:["ein Wort","Im Klassenzimmer","schreibt","der Lehrer"],answer:["Im Klassenzimmer","schreibt","der Lehrer","ein Wort"]}
+];
+let index=0,chosen=[],currentTokens=[],studentName="",score=0;
+const $=id=>document.getElementById(id);
+function getScores(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||"{}")}catch(e){return {}}}
+function saveScore(){let data=getScores();let old=data[studentName]||{score:0,completed:0};data[studentName]={score:Math.max(old.score,score),latestScore:score,completed:Math.max(old.completed,index+1),updated:new Date().toISOString()};localStorage.setItem(STORE_KEY,JSON.stringify(data));renderBoards()}
+function sortedScores(){return Object.entries(getScores()).sort((a,b)=>(b[1].score||0)-(a[1].score||0))}
+function renderBoards(){let rows=sortedScores().map(([n,v],i)=>`<div class="leader-row"><span><b class="rank">#${i+1}</b> ${escapeHtml(n)}</span><span>⭐ ${v.score||0} pts</span></div>`).join("");$("boardRows").innerHTML=rows||"<p class='hint'>No scores yet. Start the quiz!</p>";$("teacherBoard").innerHTML=rows||"<p class='hint'>No student scores yet.</p>";$("studentCount").textContent=Object.keys(getScores()).length;$("highScore").textContent=sortedScores()[0]?.[1].score||0}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toggleBoard(){let b=$("board");b.classList.toggle("hidden");renderBoards()}
+function showTeacherLogin(){$("start").classList.add("hidden");$("teacherLogin").classList.remove("hidden")}
+function hideTeacherLogin(){$("teacherLogin").classList.add("hidden");$("start").classList.remove("hidden")}
+function teacherLogin(){if($("teacherPin").value===TEACHER_PIN){$("teacherLogin").classList.add("hidden");$("teacherPanel").classList.remove("hidden");refreshTeacher()}else{$("loginMsg").textContent="Incorrect PIN. Try again."; $("loginMsg").className="feedback bad"}}
+function teacherLogout(){$("teacherPanel").classList.add("hidden");$("start").classList.remove("hidden");$("teacherPin").value=""}
+function refreshTeacher(){renderBoards()}
+function resetStudent(){let n=$("resetName").value.trim();if(!n){alert("Enter a student name first.");return}let d=getScores();if(!d[n]){alert("Student not found.");return}delete d[n];localStorage.setItem(STORE_KEY,JSON.stringify(d));$("resetName").value="";renderBoards();alert("Saved score for "+n+" has been reset.")}
+function resetAll(){if(!confirm("Reset all saved classroom scores on this browser? This cannot be undone."))return;localStorage.removeItem(STORE_KEY);renderBoards();alert("All scores have been reset.")}
+window.addEventListener("storage",e=>{if(e.key===STORE_KEY)renderBoards()});
+function startQuiz(){studentName=$("student").value.trim();if(!studentName){$("student").focus();return}index=0;score=0;$("score").textContent=score;$("studentLabel").textContent="👤 "+studentName;$("start").classList.add("hidden");$("board").classList.add("hidden");$("quiz").classList.remove("hidden");render()}
+function render(){let q=questions[index];chosen=[];currentTokens=[];$("counter").textContent=`Question ${index+1} / ${questions.length}`;$("bar").style.width=(index/questions.length*100)+"%";$("sectionTag").textContent=q.tag;$("prompt").textContent=q.prompt;$("feedback").textContent="";$("feedback").className="feedback";$("nextBtn").classList.add("hidden");$("checkBtn").classList.remove("hidden");$("lockNote").textContent="🔒 The next question stays locked until this answer is correct.";$("typingArea").classList.toggle("hidden",q.type!=="type");$("arrangeArea").classList.toggle("hidden",q.type!=="arrange");if(q.type==="type"){$("typed").value="";$("typed").disabled=false;setTimeout(()=>$("typed").focus(),40)}else{currentTokens=[...q.tokens].sort(()=>Math.random()-.5);drawTokens()}}
+function drawTokens(){let bank=$("bank"),target=$("chosen");bank.innerHTML="";target.innerHTML="";chosen.forEach((w,i)=>{let b=document.createElement("button");b.className="token";b.textContent=w;b.onclick=()=>{chosen.splice(i,1);currentTokens.push(w);drawTokens()};target.appendChild(b)});currentTokens.forEach((w,i)=>{let b=document.createElement("button");b.className="token";b.textContent=w;b.onclick=()=>{chosen.push(w);currentTokens.splice(i,1);drawTokens()};bank.appendChild(b)})}
+function undoToken(){if(chosen.length){currentTokens.push(chosen.pop());drawTokens()}}function clearTokens(){currentTokens.push(...chosen);chosen=[];drawTokens()}
+function norm(s){return s.trim().toLocaleLowerCase("de-DE").replace(/\s+/g," ")}
+function piano(happy){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();const notes=happy?[523.25,659.25,783.99,1046.5]:[392,311.13,261.63];notes.forEach((f,i)=>{let o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime+i*.14);g.gain.exponentialRampToValueAtTime(.13,ctx.currentTime+i*.14+.025);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.14+.32);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.14);o.stop(ctx.currentTime+i*.14+.34)});setTimeout(()=>ctx.close(),1600)}catch(e){}}
+function soundTest(){piano(true)}
+function checkAnswer(){let q=questions[index],ok=q.type==="type"?q.answers.some(a=>norm(a)===norm($("typed").value)):chosen.length===q.answer.length&&chosen.every((w,i)=>w===q.answer[i]);if(ok){score+=10;$("score").textContent=score;$("feedback").textContent="🎉 ✓ Richtig! Sehr gut!";$("feedback").className="feedback good";piano(true);$("checkBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");$("lockNote").textContent="🔓 Correct answer! You can continue.";$("typed").disabled=true;document.querySelectorAll("#bank button,#chosen button").forEach(b=>b.disabled=true);saveScore()}else{$("feedback").textContent="😢 Not quite! Try again. Check the possessive ending or remember: the conjugated verb is in position 2.";$("feedback").className="feedback bad";piano(false)}}
+function nextQuestion(){index++;if(index>=questions.length){$("quiz").classList.add("hidden");$("complete").classList.remove("hidden");$("bar").style.width="100%";$("doneText").textContent="Well done, "+studentName+"!";$("finalScore").textContent="Your score: "+score+" / 300 points";saveScore()}else render()}
+$("typed").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("checkBtn").classList.contains("hidden"))checkAnswer()});
+renderBoards();
+</script></body></html>
